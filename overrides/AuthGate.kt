@@ -29,11 +29,11 @@ import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
 import java.util.concurrent.TimeUnit
 
-private val AuthBg = Color(0xFF100D20)
-private val AuthPanelColor = Color(0xFF211A35)
-private val AuthPinkColor = Color(0xFFFF4D91)
-private val AuthVioletColor = Color(0xFF9167FF)
-private val AuthMutedColor = Color(0xFFB9B2C9)
+private val AuthBg = Color(0xFF07152F)
+private val AuthPanelColor = Color(0xFF0D2346)
+private val AuthPinkColor = Color(0xFF39A7FF)
+private val AuthVioletColor = Color(0xFF176BCE)
+private val AuthMutedColor = Color(0xFFAFC3DF)
 private val AuthErrorColor = Color(0xFFFF8C9D)
 
 @Composable
@@ -190,19 +190,8 @@ private fun VoxMeetAuthScreen(auth: FirebaseAuth) {
                                     showError(authErrorMessage(result.exception, "লগইন বা রেজিস্ট্রেশন সম্পন্ন হয়নি।"))
                                 } else {
                                     val current = auth.currentUser
-                                    if (register && current != null) {
-                                        current.sendEmailVerification().addOnCompleteListener { sent ->
-                                            busy = false
-                                            if (sent.isSuccessful) {
-                                                showInfo("ভেরিফিকেশন ইমেইল পাঠানো হয়েছে। Inbox/Spam দেখে লিংকে চাপ দিন।")
-                                            } else {
-                                                showError(authErrorMessage(sent.exception, "ভেরিফিকেশন ইমেইল পাঠানো যায়নি।"))
-                                            }
-                                        }
-                                    } else {
-                                        busy = false
-                                        showInfo(if (current?.isEmailVerified == true) "লগইন সফল।" else "ইমেইল এখনো ভেরিফাই হয়নি। ইমেইলের লিংকে চাপ দিন।")
-                                    }
+                                    busy = false
+                                    showInfo(if (register) "অ্যাকাউন্ট তৈরি সফল। VoxMeet-এ স্বাগতম!" else "লগইন সফল।")
                                 }
                             }
                         }
