@@ -40,13 +40,13 @@ import com.google.firebase.storage.FirebaseStorage
 import coil.compose.AsyncImage
 import kotlinx.coroutines.tasks.await
 
-private val Ink = Color(0xFF100D20)
-private val Panel = Color(0xFF211A35)
-private val Panel2 = Color(0xFF2B2144)
-private val Pink = Color(0xFFFF4D91)
-private val Violet = Color(0xFF9167FF)
-private val Aqua = Color(0xFF53E0D0)
-private val Muted = Color(0xFFB9B2C9)
+private val Ink = Color(0xFF07152F)
+private val Panel = Color(0xFF0D2346)
+private val Panel2 = Color(0xFF12345F)
+private val Pink = Color(0xFF39A7FF)
+private val Violet = Color(0xFF176BCE)
+private val Aqua = Color(0xFF6BD5FF)
+private val Muted = Color(0xFFAFC3DF)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -196,7 +196,7 @@ fun VoxMeetApp() {
                         )
                     },
                     bottomBar = {
-                        NavigationBar(containerColor = Color(0xFF191428), contentColor = Color.White) {
+                        NavigationBar(containerColor = Color(0xFF081B38), contentColor = Color.White) {
                             NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Home") })
                             NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Default.Explore, null) }, label = { Text("Discover") })
                             NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Default.MailOutline, null) }, label = { Text("Messages") })
@@ -273,7 +273,7 @@ fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (V
         item {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF8D3F9F), Color(0xFF57318C), Color(0xFF29204D))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF176BCE), Color(0xFF123F7A), Color(0xFF07152F))))
                     .clickable { onGoLive() }.padding(17.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -369,7 +369,7 @@ fun LiveRoomCard(room: VoiceRoom, onClick: () -> Unit) {
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(15.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF713E91), Color(0xFF282044), Color(0xFFB34D83))))) {
+                .background(Brush.linearGradient(listOf(Color(0xFF176BCE), Color(0xFF0D2346), Color(0xFF39A7FF))))) {
                 Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = .16f), Color.Transparent, Color.Black.copy(alpha = .12f)))))
                 Icon(Icons.Default.Groups, null, tint = Color.White.copy(alpha = .20f), modifier = Modifier.align(Alignment.Center).size(88.dp))
                 Text("● LIVE NOW", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold,
@@ -413,7 +413,7 @@ fun RoomScreen(room: VoiceRoom, micOn: Boolean, audioConnected: Boolean, audioSt
     var chatText by remember { mutableStateOf("") }
 
     Column(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF32204E), Ink))).padding(horizontal = 16.dp, vertical = 14.dp)
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0D2346), Ink))).padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("←  Back", color = Color.White, modifier = Modifier.clickable { onLeave() })
@@ -446,7 +446,7 @@ fun RoomScreen(room: VoiceRoom, micOn: Boolean, audioConnected: Boolean, audioSt
                         ) {
                             Box(
                                 Modifier.size(48.dp).clip(CircleShape)
-                                    .background(if (occupant == null) Color(0xFF39304F) else if (occupant.isLocal) Violet else Color(0xFF3B345B)),
+                                    .background(if (occupant == null) Color(0xFF12345F) else if (occupant.isLocal) Violet else Color(0xFF174477)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (occupant == null) {
@@ -780,7 +780,7 @@ fun MessagesScreen(modifier: Modifier = Modifier) {
             items(chats.filter { it.first.contains(query, true) || it.second.contains(query, true) }) { chat ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-                        .background(Brush.horizontalGradient(listOf(Panel, Color(0xFF28203D))))
+                        .background(Brush.horizontalGradient(listOf(Panel, Color(0xFF0A1E3D))))
                         .clickable { selectedMessage = chat.first }.padding(13.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -922,7 +922,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         item {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF643B91), Color(0xFF292044), Color(0xFF9A477D))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF176BCE), Color(0xFF292044), Color(0xFF0D4C91))))
                     .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
