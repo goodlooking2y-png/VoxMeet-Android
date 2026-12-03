@@ -664,7 +664,7 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
         } finally { loadingPosts = false }
     }
 
-    LazyColumn(modifier = modifier.fillMaxSize(),
+    LazyColumn(modifier = modifier.fillMaxSize().background(Color(0xFFF7FAFF)),
         contentPadding = PaddingValues(16.dp, 14.dp, 16.dp, 100.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
@@ -978,8 +978,8 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("MY ACCOUNT", color = Pink, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
-                    Text("My Profile", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("VOXMEET", color = Color(0xFF1689D8), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+                    Text("আমার প্রোফাইল", color = Color(0xFF172B45), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 IconButton(onClick = {
                     scope.launch {
@@ -995,43 +995,36 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
             }
         }
         item {
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF176BCE), Color(0xFF292044), Color(0xFF0D4C91))))
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(Modifier.size(100.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Pink, Violet))), contentAlignment = Alignment.Center) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFE4FBFF), Color(0xFFF2E9FF), Color(0xFFEAF4FF))))
+                .padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Icon(Icons.Default.Settings, "Settings", tint = Color(0xFF36516F), modifier = Modifier.size(21.dp))
+                }
+                Box(Modifier.size(112.dp).clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(Color(0xFF12B8B0), Color(0xFF1689D8)))), contentAlignment = Alignment.Center) {
                     val photo = profile?.photoUrl.orEmpty()
-                    if (photo.startsWith("https://")) {
-                        AsyncImage(model = photo, contentDescription = "Profile photo", modifier = Modifier.fillMaxSize().clip(CircleShape))
-                    } else {
-                        Text(if (photo.startsWith("avatar:")) photo.removePrefix("avatar:") else profileName.take(1).uppercase(),
-                            color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold)
-                    }
+                    if (photo.startsWith("https://")) AsyncImage(model = photo, contentDescription = "Profile photo", modifier = Modifier.fillMaxSize().clip(CircleShape))
+                    else Text(if (photo.startsWith("avatar:")) photo.removePrefix("avatar:") else profileName.take(1).uppercase(),
+                        color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Medium)
                 }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { photoPicker.launch("image/*") }, enabled = !actionBusy) {
-                        Icon(Icons.Default.PhotoLibrary, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(5.dp)); Text("ছবি বদলান", fontSize = 11.sp)
-                    }
-                    OutlinedButton(onClick = { showAvatarPicker = true }, enabled = !actionBusy) {
-                        Icon(Icons.Default.Face, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(5.dp)); Text("Avatar", fontSize = 11.sp)
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                Text(profileName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text(profileBio.ifBlank { "VoxMeet community member" }, color = Color(0xFFE8DDF5), fontSize = 11.sp)
-                Spacer(Modifier.height(8.dp))
-                Text("VoxMeet ID: ${profile?.numericId ?: if (profileLoading) "লোড হচ্ছে..." else "তৈরি হয়নি"}", color = Aqua, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(15.dp))
+                Spacer(Modifier.height(10.dp))
+                Text(profileName, color = Color(0xFF172B45), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text("VoxMeet ID: ${profile?.numericId ?: if (profileLoading) "লোড হচ্ছে..." else "তৈরি হয়নি"}",
+                    color = Color(0xFF54718F), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(20.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    ProfileMetric("0", "Friends")
                     ProfileMetric(followingCount.toString(), "Following")
-                    ProfileMetric(followerCount.toString(), "Followers")
+                    ProfileMetric(followerCount.toString(), "Fans")
                 }
-                if (profileLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Aqua, strokeWidth = 2.dp)
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    ProfileQuickTile("✦", "Creator", Color(0xFFDDF8F5), Color(0xFF149B9A), Modifier.weight(1f)) { showHelp = true }
+                    ProfileQuickTile("◈", "Events", Color(0xFFFFF0D8), Color(0xFFB7832E), Modifier.weight(1f)) { showNotifications = true }
+                    ProfileQuickTile("▣", "My Posts", Color(0xFFE5F1FF), Color(0xFF2876C7), Modifier.weight(1f)) { }
+                }
+                if (profileLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFF1689D8), strokeWidth = 2.dp)
             }
         }
         if (profileError.isNotBlank()) {
@@ -1290,8 +1283,17 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
 @Composable
 fun ProfileMetric(value: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-        Text(label, color = Muted, fontSize = 10.sp)
+        Text(value, color = Color(0xFF182B43), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+        Text(label, color = Color(0xFF718096), fontSize = 12.sp)
+    }
+}
+@Composable
+fun ProfileQuickTile(symbol: String, label: String, tileColor: Color, iconColor: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(15.dp)).background(tileColor).clickable(onClick = onClick)
+        .padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(symbol, color = iconColor, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        Text(label, color = iconColor, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
