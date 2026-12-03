@@ -36,7 +36,7 @@ jobs:
           import re
           text, icon_count = re.subn(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', text, count=1)
           if icon_count == 0:
-              text, app_count = re.subn(r'<application\\b', '<application android:icon="@mipmap/ic_launcher"', text, count=1)
+              text, app_count = re.subn(r'<application\b', '<application android:icon="@mipmap/ic_launcher"', text, count=1)
               if app_count == 0:
                   raise SystemExit("Could not find application element in AndroidManifest.xml")
           text, round_count = re.subn(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher"', text, count=1)
