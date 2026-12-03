@@ -33,12 +33,15 @@ jobs:
           if not manifest.is_file():
               raise SystemExit("AndroidManifest.xml not found")
           text = manifest.read_text()
-          text = text.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@mipmap/ic_launcher"')
-          if 'android:icon=' not in text:
-              raise SystemExit("Could not find application android:icon attribute")
-          text = text.replace('android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@mipmap/ic_launcher"')
+          import re
+          text, icon_count = re.subn(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', text, count=1)
+          if icon_count == 0:
+              text, app_count = re.subn(r'<application\\b', '<application android:icon="@mipmap/ic_launcher"', text, count=1)
+              if app_count == 0:
+                  raise SystemExit("Could not find application element in AndroidManifest.xml")
+          text, round_count = re.subn(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher"', text, count=1)
           manifest.write_text(text)
-          print("VoxMeet launcher icon resources applied")
+          print("VoxMeet launcher icon resources applied; manifest icon attributes configured")
           PY
 
       - name: Set Java and Kotlin targets in the Android app module
