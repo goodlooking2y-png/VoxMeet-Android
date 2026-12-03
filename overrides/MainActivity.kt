@@ -245,109 +245,144 @@ fun VoxMeetApp() {
 @Composable
 fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (VoiceRoom) -> Unit, onGoLive: () -> Unit) {
     var selectedFeed by remember { mutableStateOf("Popular") }
-    var selectedCategory by remember { mutableStateOf("For You") }
-    val categories = listOf("For You", "বাংলা", "Music", "Chat", "PK")
-    val visibleRooms = when (selectedCategory) {
-        "বাংলা" -> rooms.filter { it.tag == "বাংলা" || it.topic.contains("বাংলা") || it.topic.contains("প্রবাস") }
-        "Music" -> rooms.filter { it.tag == "Music" || it.topic.contains("গান") || it.title.contains("গান") }
-        "Chat" -> rooms.filter { it.topic.contains("গল্প") || it.topic.contains("কথা") || it.tag == "Chill" }
-        "PK" -> rooms.filter { it.tag == "PK" }
-        else -> rooms
+    var selectedCategory by remember { mutableStateOf("All") }
+    var search by remember { mutableStateOf("") }
+    val categories = listOf("All", "বাংলা", "Music", "Community", "Chill")
+    val feeds = listOf("Nearby", "Popular", "Featured", "Explore")
+    val visibleRooms = rooms.filter { room ->
+        (selectedCategory == "All" || room.tag.equals(selectedCategory, true) ||
+            room.topic.contains(selectedCategory, true)) &&
+        (search.isBlank() || room.title.contains(search, true) || room.host.contains(search, true) || room.topic.contains(search, true))
     }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 110.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 104.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("VOXMEET", color = Pink, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
-                    Text("Live your moment", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("তোমার কমিউনিটি, তোমার গল্প", color = Muted, fontSize = 10.sp)
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("VOXMEET", color = Aqua, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+                    Text("Live community", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                IconButton(onClick = onGoLive) {
+                    Icon(Icons.Default.Videocam, "Go Live", tint = Aqua, modifier = Modifier.size(25.dp))
                 }
                 IconButton(onClick = { }) {
-                    Icon(Icons.Default.NotificationsNone, "Notifications", tint = Color.White)
+                    Icon(Icons.Default.NotificationsNone, "Notifications", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
         }
         item {
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF176BCE), Color(0xFF123F7A), Color(0xFF07152F))))
-                    .clickable { onGoLive() }.padding(17.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("YOUR VOICE, YOUR STAGE", color = Color(0xFFFFC8E0), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.6.sp)
-                    Text("Your stage is waiting", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Go live, meet new people and share your vibe", color = Color(0xFFE9DDF5), fontSize = 11.sp)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("＋  START LIVE", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(Pink).padding(horizontal = 13.dp, vertical = 8.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("শুরু করো", color = Color(0xFFE9DDF5), fontSize = 10.sp)
-                    }
-                }
-                Box(Modifier.size(66.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Videocam, null, tint = Color.White, modifier = Modifier.size(39.dp))
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF10294D), Color(0xFF0B2040))))
+                .border(1.dp, Color(0xFF2D79C8).copy(alpha = .45f), RoundedCornerShape(13.dp))
+                .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Search, null, tint = Aqua, modifier = Modifier.size(19.dp))
+                Spacer(Modifier.width(9.dp))
+                androidx.compose.foundation.text.BasicTextField(
+                    value = search, onValueChange = { search = it }, modifier = Modifier.weight(1f),
+                    singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 13.sp),
+                    cursorBrush = Brush.verticalGradient(listOf(Aqua, Violet)),
+                    decorationBox = { inner -> Box { if (search.isEmpty()) Text("রুম, হোস্ট বা বিষয় খুঁজুন", color = Muted, fontSize = 13.sp); inner() } }
+                )
+                if (search.isNotEmpty()) IconButton(onClick = { search = "" }, modifier = Modifier.size(26.dp)) {
+                    Icon(Icons.Default.Close, null, tint = Muted, modifier = Modifier.size(16.dp))
                 }
             }
         }
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Live", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("See all  ›", color = Pink, fontSize = 12.sp)
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                StoryAvatar("R", "Rakib", true, Pink)
-                StoryAvatar("S", "Sami", true, Violet)
-                StoryAvatar("N", "Nayeem", true, Aqua)
-                StoryAvatar("A", "Arif", false, Color(0xFFFFB45C))
-                StoryAvatar("M", "Mitu", true, Pink)
-                StoryAvatar("+", "Go live", false, Violet)
-            }
-        }
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Discover", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Icon(Icons.Default.Tune, null, tint = Muted)
-            }
-            Spacer(Modifier.height(9.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                categories.forEach { category ->
-                    val active = selectedCategory == category
-                    Text(category, color = if (active) Color.White else Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clip(RoundedCornerShape(22.dp))
-                            .background(if (active) Violet else Panel).clickable { selectedCategory = category }
-                            .padding(horizontal = 15.dp, vertical = 9.dp))
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                listOf("Popular", "Following", "Nearby").forEach { feed ->
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                feeds.forEach { feed ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { selectedFeed = feed }) {
-                        Text(feed, color = if (selectedFeed == feed) Color.White else Muted, fontSize = 13.sp,
+                        Text(feed, color = if (selectedFeed == feed) Color.White else Muted, fontSize = 14.sp,
                             fontWeight = if (selectedFeed == feed) FontWeight.Bold else FontWeight.Normal)
                         Spacer(Modifier.height(5.dp))
-                        Box(Modifier.width(if (selectedFeed == feed) 24.dp else 8.dp).height(3.dp)
-                            .clip(RoundedCornerShape(3.dp)).background(if (selectedFeed == feed) Pink else Color.Transparent))
+                        Box(Modifier.width(if (selectedFeed == feed) 23.dp else 6.dp).height(3.dp)
+                            .clip(CircleShape).background(if (selectedFeed == feed) Aqua else Color.Transparent))
                     }
                 }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                categories.forEach { category ->
+                    val active = selectedCategory == category
+                    Text(category, color = if (active) Color.White else Muted, fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clip(RoundedCornerShape(20.dp))
+                            .background(if (active) Color(0xFF176BCE) else Panel2)
+                            .clickable { selectedCategory = category }
+                            .padding(horizontal = 13.dp, vertical = 8.dp))
+                }
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("LIVE ROOMS", color = Aqua, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                Spacer(Modifier.weight(1f))
+                Text("${visibleRooms.size} live", color = Muted, fontSize = 10.sp)
             }
         }
         if (visibleRooms.isEmpty()) {
-            item {
-                Text("এই ক্যাটাগরিতে এখনো কোনো Live Room নেই।", color = Muted, fontSize = 13.sp,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp))
-            }
+            item { Text("এখন কোনো লাইভ রুম পাওয়া যায়নি।", color = Muted, modifier = Modifier.padding(vertical = 24.dp)) }
         } else {
-            items(visibleRooms) { room -> LiveRoomCard(room) { onJoin(room) } }
+            items(visibleRooms.chunked(2)) { rowRooms ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowRooms.forEach { room -> LiveRoomTile(room, Modifier.weight(1f)) { onJoin(room) } }
+                    if (rowRooms.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
         }
-        item { Text("VoxMeet • Connect, share and shine", color = Color.Gray, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
+        item {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF176BCE), Color(0xFF10345F))))
+                .clickable { onGoLive() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("তোমার নিজের লাইভ শুরু করো", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("বন্ধুদের সঙ্গে কথা বলো ও কমিউনিটি তৈরি করো", color = Color(0xFFD5E8FF), fontSize = 10.sp)
+                }
+                Icon(Icons.Default.Videocam, null, tint = Color.White, modifier = Modifier.size(28.dp))
+            }
+        }
     }
 }
+
+@Composable
+fun LiveRoomTile(room: VoiceRoom, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Panel).clickable { onClick() }) {
+        Box(Modifier.fillMaxWidth().height(174.dp)
+            .background(Brush.linearGradient(listOf(Color(0xFF176BCE), Color(0xFF0D2346), Color(0xFF39A7FF))))) {
+            Icon(Icons.Default.Groups, null, tint = Color.White.copy(alpha = .20f),
+                modifier = Modifier.align(Alignment.Center).size(76.dp))
+            Box(Modifier.fillMaxWidth().height(70.dp).align(Alignment.BottomCenter)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .78f)))))
+            Row(Modifier.align(Alignment.TopStart).padding(7.dp).clip(RoundedCornerShape(6.dp))
+                .background(Color(0xFFE53965)).padding(horizontal = 7.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(5.dp).clip(CircleShape).background(Color.White))
+                Spacer(Modifier.width(4.dp))
+                Text("LIVE", color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Row(Modifier.align(Alignment.TopEnd).padding(7.dp).clip(RoundedCornerShape(6.dp))
+                .background(Color.Black.copy(alpha = .35f)).padding(horizontal = 6.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.People, null, tint = Color.White, modifier = Modifier.size(11.dp))
+                Spacer(Modifier.width(3.dp))
+                Text("${room.people}", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.align(Alignment.BottomStart).padding(9.dp)) {
+                Text(room.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                Text(room.host, color = Color.White.copy(alpha = .82f), fontSize = 9.sp)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(room.tag, color = Aqua, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1)
+            Icon(Icons.Default.ChevronRight, null, tint = Muted, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
 @Composable
 fun StoryAvatar(initial: String, name: String, live: Boolean, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
