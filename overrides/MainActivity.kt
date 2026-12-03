@@ -13,6 +13,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -663,12 +664,51 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
             }
         }
         item {
-            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-                singleLine = true, placeholder = { Text("রুম বা বিষয় খুঁজুন", color = Muted) },
-                leadingIcon = { Icon(Icons.Default.Search, null, tint = Aqua) },
-                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                    focusedBorderColor = Violet, unfocusedBorderColor = Panel2, cursorColor = Pink,
-                    focusedContainerColor = Panel, unfocusedContainerColor = Panel))
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF10294D), Color(0xFF0B2040))))
+                    .border(1.dp, Color(0xFF2D79C8).copy(alpha = 0.55f), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.Search, contentDescription = "Search", tint = Aqua, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                androidx.compose.foundation.text.BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    cursorBrush = Brush.verticalGradient(listOf(Aqua, Color(0xFF3B8DFF))),
+                    decorationBox = { innerTextField ->
+                        Box {
+                            if (query.isEmpty()) {
+                                Text("রুম বা বিষয় খুঁজুন", color = Color(0xFF9FB7D4), fontSize = 13.sp)
+                            }
+                            innerTextField()
+                        }
+                    }
+                )
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { query = "" }, modifier = Modifier.size(30.dp)) {
+                        Icon(Icons.Default.Close, contentDescription = "Clear search", tint = Muted, modifier = Modifier.size(17.dp))
+                    }
+                } else {
+                    Box(
+                        Modifier.size(25.dp).clip(CircleShape)
+                            .background(Color(0xFF2D79C8).copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Tune, contentDescription = "Search filters", tint = Color(0xFF83CFFF), modifier = Modifier.size(14.dp))
+                    }
+                }
+            }
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
