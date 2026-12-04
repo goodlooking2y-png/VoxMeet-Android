@@ -22,6 +22,21 @@ data class VoxMeetProfile(
     val bio: String = ""
 )
 
+data class VoxMeetMessage(
+    val id: String = "",
+    val senderUid: String = "",
+    val text: String = "",
+    val createdAt: Long = 0L
+)
+
+data class VoxMeetChatSummary(
+    val chatId: String = "",
+    val peerUid: String = "",
+    val peerName: String = "",
+    val lastMessage: String = "",
+    val updatedAt: Long = 0L
+)
+
 /** Firebase Realtime Database data layer. Numeric IDs are reserved transactionally. */
 class VoxMeetDatabase(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
@@ -145,6 +160,73 @@ class VoxMeetDatabase(
                 "read" to child.child("read").getValue(Boolean::class.java)
             )
         }.sortedByDescending { it["createdAt"] as? Long ?: 0L }
+    }
+
+
+    suspend fun openConversation(peer: VoxMeetProfile): String {
+        val uid = requireUid()
+        require(peer.uid.isNotBlank() && peer.uid != uid) { "নিজের সঙ্গে চ্যাট শুরু করা যাবে না।" }
+        val chatId = listOf(uid, peer.uid).sorted().joinToString("_")
+        val conversationRef = root.child("conversations").child(chatId)
+        if (!conversationRef.get().await().exists()) {
+            conversationRef.child("participants").setValue(mapOf(uid to true, peer.uid to true)).await()
+            conversationRef.child("createdAt").setValue(System.currentTimeMillis()).await()
+        }
+        val now = System.currentTimeMillis()
+        root.child("userChats").child(uid).child(chatId).setValue(
+            mapOf("peerUid" to peer.uid, "peerName" to peer.name, "lastMessage" to "", "updatedAt" to now)
+        ).await()
+        root.child("userChats").child(peer.uid).child(chatId).setValue(
+            mapOf("peerUid" to uid, "peerName" to (auth.currentUser?.displayName ?: "VoxMeet User"), "lastMessage" to "", "updatedAt" to now)
+        ).await()
+        return chatId
+    }
+
+    suspend fun getMyChats(): List<VoxMeetChatSummary> {
+        val uid = requireUid()
+        return root.child("userChats").child(uid).get().await().children.mapNotNull { child ->
+            val peerUid = child.child("peerUid").getValue(String::class.java) ?: return@mapNotNull null
+            VoxMeetChatSummary(
+                chatId = child.key.orEmpty(),
+                peerUid = peerUid,
+                peerName = child.child("peerName").getValue(String::class.java).orEmpty(),
+                lastMessage = child.child("lastMessage").getValue(String::class.java).orEmpty(),
+                updatedAt = child.child("updatedAt").getValue(Long::class.java) ?: 0L
+            )
+        }.sortedByDescending { it.updatedAt }
+    }
+
+    suspend fun getMessages(chatId: String): List<VoxMeetMessage> {
+        val uid = requireUid()
+        val allowed = root.child("conversations").child(chatId).child("participants").child(uid).get().await()
+            .getValue(Boolean::class.java) == true
+        require(allowed) { "এই কথোপকথনে প্রবেশের অনুমতি নেই।" }
+        return root.child("messages").child(chatId).get().await().children.mapNotNull { child ->
+            VoxMeetMessage(
+                id = child.key.orEmpty(),
+                senderUid = child.child("senderUid").getValue(String::class.java).orEmpty(),
+                text = child.child("text").getValue(String::class.java).orEmpty(),
+                createdAt = child.child("createdAt").getValue(Long::class.java) ?: 0L
+            )
+        }.sortedBy { it.createdAt }
+    }
+
+    suspend fun sendMessage(chat: VoxMeetChatSummary, message: String) {
+        val uid = requireUid()
+        val clean = message.trim()
+        require(clean.isNotEmpty() && clean.length <= 2000) { "মেসেজ ১-২০০০ অক্ষরের মধ্যে হতে হবে।" }
+        val member = root.child("conversations").child(chat.chatId).child("participants").child(uid)
+            .get().await().getValue(Boolean::class.java) == true
+        require(member) { "এই কথোপকথনে প্রবেশের অনুমতি নেই।" }
+        val now = System.currentTimeMillis()
+        val messageRef = root.child("messages").child(chat.chatId).push()
+        messageRef.setValue(mapOf("senderUid" to uid, "text" to clean, "createdAt" to now)).await()
+        root.child("userChats").child(uid).child(chat.chatId).setValue(
+            mapOf("peerUid" to chat.peerUid, "peerName" to chat.peerName, "lastMessage" to clean, "updatedAt" to now)
+        ).await()
+        root.child("userChats").child(chat.peerUid).child(chat.chatId).setValue(
+            mapOf("peerUid" to uid, "peerName" to (auth.currentUser?.displayName ?: "VoxMeet User"), "lastMessage" to clean, "updatedAt" to now)
+        ).await()
     }
 
     private suspend fun reserveNumericId(uid: String): String {
