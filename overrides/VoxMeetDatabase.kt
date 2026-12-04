@@ -8,6 +8,10 @@ import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
+import com.google.firebase.database.ValueEventListener
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -209,6 +213,29 @@ class VoxMeetDatabase(
                 createdAt = child.child("createdAt").getValue(Long::class.java) ?: 0L
             )
         }.sortedBy { it.createdAt }
+    }
+
+    fun observeMessages(chatId: String): Flow<List<VoxMeetMessage>> = callbackFlow {
+        val uid = requireUid()
+        val ref = root.child("messages").child(chatId)
+        val listener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val items = snapshot.children.mapNotNull { child ->
+                    VoxMeetMessage(
+                        id = child.key.orEmpty(),
+                        senderUid = child.child("senderUid").getValue(String::class.java).orEmpty(),
+                        text = child.child("text").getValue(String::class.java).orEmpty(),
+                        createdAt = child.child("createdAt").getValue(Long::class.java) ?: 0L
+                    )
+                }.sortedBy { it.createdAt }
+                trySend(items)
+            }
+            override fun onCancelled(error: DatabaseError) {
+                close(error.toException())
+            }
+        }
+        ref.addValueEventListener(listener)
+        awaitClose { ref.removeEventListener(listener) }
     }
 
     suspend fun sendMessage(chat: VoxMeetChatSummary, message: String) {
