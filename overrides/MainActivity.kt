@@ -1002,7 +1002,9 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                     Icon(Icons.Default.Settings, "Settings", tint = Color(0xFF36516F), modifier = Modifier.size(21.dp))
                 }
                 Box(Modifier.size(112.dp).clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(Color(0xFF12B8B0), Color(0xFF1689D8)))), contentAlignment = Alignment.Center) {
+                    .background(Brush.linearGradient(listOf(Color(0xFF12B8B0), Color(0xFF1689D8))))
+                    .clickable { showAvatarPicker = true },
+                    contentAlignment = Alignment.Center) {
                     val photo = profile?.photoUrl.orEmpty()
                     if (photo.startsWith("https://")) AsyncImage(model = photo, contentDescription = "Profile photo", modifier = Modifier.fillMaxSize().clip(CircleShape))
                     else Text(if (photo.startsWith("avatar:")) photo.removePrefix("avatar:") else profileName.take(1).uppercase(),
