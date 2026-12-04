@@ -5,11 +5,14 @@
 The reviewed rules for the VoxMeet data model are in `firebase/database.rules.json`.
 
 They cover:
-- Authenticated reads of public profiles and numeric-ID mappings.
+- Authenticated reads of public profiles; numeric-ID lookups are scoped to one ID at a time.
 - Each signed-in user can create/update only their own profile.
 - Numeric IDs are eight digits and cannot be claimed by another UID.
+- Follow/follower lists can only be read by their owner.
 - Follow/unfollow edges must match the signed-in account.
 - Follow notifications can only be created by the follower and read by the recipient.
+- Private conversations and messages are readable only by their two participants.
+- Chat-list indexes are private to each account; a participant can update the other participant's preview only for their shared conversation.
 - All other paths are denied by default.
 
 ## Publish the rules to the Firebase project
