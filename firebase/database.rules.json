@@ -99,7 +99,7 @@
     "conversations": {
       "$chatId": {
         ".read": "auth != null && data.child('participants').child(auth.uid).val() === true",
-        ".write": "auth != null && (( !data.exists() && newData.child('participants').child(auth.uid).val() === true && newData.child('participants').numChildren() === 2) || (data.exists() && data.child('participants').child(auth.uid).val() === true && newData.child('participants').val() === data.child('participants').val()))",
+        ".write": "auth != null && !data.exists() && newData.child('participants').child(auth.uid).val() === true && newData.child('participants').numChildren() === 2",
         "participants": {
           "$uid": {
             ".validate": "newData.val() === true"
