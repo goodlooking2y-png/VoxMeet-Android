@@ -173,8 +173,22 @@ class VoxMeetDatabase(
         val chatId = listOf(uid, peer.uid).sorted().joinToString("_")
         val conversationRef = root.child("conversations").child(chatId)
         if (!conversationRef.get().await().exists()) {
-            conversationRef.child("participants").setValue(mapOf(uid to true, peer.uid to true)).await()
-            conversationRef.child("createdAt").setValue(System.currentTimeMillis()).await()
+            try {
+                conversationRef.setValue(
+                    mapOf(
+                        "participants" to mapOf(uid to true, peer.uid to true),
+                        "createdAt" to System.currentTimeMillis()
+                    )
+                ).await()
+            } catch (error: Exception) {
+                // A simultaneous first message may have created this same deterministic chat.
+                if (!conversationRef.get().await().exists()) throw error
+            }
+        }
+        val membership = conversationRef.child("participants").get().await()
+        require(membership.child(uid).getValue(Boolean::class.java) == true &&
+            membership.child(peer.uid).getValue(Boolean::class.java) == true) {
+            "এই কথোপকথনের সদস্যপদ যাচাই করা যায়নি।"
         }
         val now = System.currentTimeMillis()
         root.child("userChats").child(uid).child(chatId).setValue(
