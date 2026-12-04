@@ -50,6 +50,7 @@ jobs:
           cp overrides/MainActivity.kt VoxMeet/app/src/main/java/com/rakib/voxmeet/MainActivity.kt
           cp overrides/LiveKitAudioManager.kt VoxMeet/app/src/main/java/com/rakib/voxmeet/LiveKitAudioManager.kt
           cp overrides/AuthGate.kt VoxMeet/app/src/main/java/com/rakib/voxmeet/AuthGate.kt
+          cp overrides/VoxMeetDatabase.kt VoxMeet/app/src/main/java/com/rakib/voxmeet/VoxMeetDatabase.kt
           cp firebase/google-services.json VoxMeet/app/google-services.json
           python3 - <<'PY'
           from pathlib import Path
@@ -60,8 +61,15 @@ jobs:
               s = s.replace('    id("org.jetbrains.kotlin.plugin.compose")', '    id("org.jetbrains.kotlin.plugin.compose")\n' + google_plugin, 1)
           firebase_bom = '    implementation(platform("com.google.firebase:firebase-bom:34.4.0"))'
           firebase_auth = '    implementation("com.google.firebase:firebase-auth")'
-          if firebase_bom not in s:
-              s = s.replace("dependencies {", "dependencies {" + chr(10) + firebase_bom + chr(10) + firebase_auth, 1)
+          extra_deps = [
+              '    implementation("com.google.firebase:firebase-database")',
+              '    implementation("com.google.firebase:firebase-storage")',
+              '    implementation("io.coil-kt:coil-compose:2.7.0")',
+              '    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")',
+          ]
+          for dep in [firebase_bom, firebase_auth] + extra_deps:
+              if dep not in s:
+                  s = s.replace("dependencies {", "dependencies {" + chr(10) + dep, 1)
           root_gradle = Path("VoxMeet/build.gradle.kts")
           root_s = root_gradle.read_text()
           root_plugin = '    id("com.google.gms.google-services") version "4.4.2" apply false'
@@ -88,6 +96,15 @@ jobs:
               addition = chr(10) + ('        maven("https://jitpack.io")' if settings.suffix == ".kts" else "        maven { url 'https://jitpack.io' }")
               cfg = cfg[:insert_at] + addition + cfg[insert_at:]
               settings.write_text(cfg)
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("VoxMeet/app/src/main/AndroidManifest.xml")
+          s = manifest.read_text()
+          permission = '<uses-permission android:name="android.permission.RECORD_AUDIO" />'
+          if permission not in s:
+              s = s.replace("<application", permission + chr(10) + "    <application", 1)
+              manifest.write_text(s)
           PY
           python3 - <<'PY'
           from pathlib import Path
