@@ -37,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.storage.FirebaseStorage
 import coil.compose.AsyncImage
 import kotlinx.coroutines.tasks.await
 
@@ -602,50 +601,18 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
     val context = LocalContext.current
     val auth = remember { FirebaseAuth.getInstance() }
     val root = remember { com.google.firebase.database.FirebaseDatabase.getInstance(VoxMeetDatabase.DATABASE_URL).reference }
-    val storage = remember { FirebaseStorage.getInstance() }
     val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("সব") }
     var caption by remember { mutableStateOf("") }
     var posts by remember { mutableStateOf<List<SocialPost>>(emptyList()) }
     var loadingPosts by remember { mutableStateOf(true) }
-    var uploading by remember { mutableStateOf(false) }
     var postError by remember { mutableStateOf("") }
     val filters = listOf("সব", "বাংলা", "Music", "Community", "Chill")
     val filtered = rooms.filter { room ->
         (query.isBlank() || room.title.contains(query, true) || room.topic.contains(query, true) || room.host.contains(query, true)) &&
             (category == "সব" || room.tag.equals(category, true) || room.topic.contains(category, true))
     }
-
-    fun uploadSelectedMedia(uri: Uri?, mediaType: String) {
-        if (uri == null) return
-        val user = auth.currentUser
-        if (user == null) { postError = "পোস্ট করতে আগে অ্যাকাউন্টে লগইন করুন।"; return }
-        scope.launch {
-            uploading = true
-            postError = ""
-            try {
-                val postId = root.child("socialPosts").push().key ?: error("পোস্ট ID তৈরি হয়নি")
-                val extension = if (mediaType == "video") "mp4" else "jpg"
-                val mediaRef = storage.reference.child("socialPosts/" + user.uid + "/" + postId + "." + extension)
-                mediaRef.putFile(uri).await()
-                val mediaUrl = mediaRef.downloadUrl.await().toString()
-                val postCaption = caption.trim()
-                val postName = user.displayName ?: user.email?.substringBefore("@") ?: "VoxMeet User"
-                val created = System.currentTimeMillis()
-                val postData = mapOf("id" to postId, "uid" to user.uid, "name" to postName,
-                    "caption" to postCaption, "mediaUrl" to mediaUrl, "mediaType" to mediaType, "createdAt" to created)
-                root.child("socialPosts").child(postId).setValue(postData).await()
-                caption = ""
-                posts = listOf(SocialPost(postId, user.uid, postName, postCaption, mediaUrl, mediaType, created)) + posts
-            } catch (error: Exception) {
-                postError = "আপলোড হয়নি: " + (error.localizedMessage ?: "Firebase Storage ও Database Rules পরীক্ষা করুন")
-            } finally { uploading = false }
-        }
-    }
-
-    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> uploadSelectedMedia(uri, "image") }
-    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> uploadSelectedMedia(uri, "video") }
 
     LaunchedEffect(Unit) {
         try {
@@ -683,19 +650,15 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
                         focusedBorderColor = Violet, unfocusedBorderColor = Panel2, cursorColor = Pink,
                         focusedContainerColor = Ink, unfocusedContainerColor = Ink))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { imagePicker.launch("image/*") }, enabled = !uploading, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { postError = "ছবি পোস্ট আপাতত বন্ধ: Firebase Spark Free-তে Cloud Storage ব্যবহার করা যায় না।" }, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Default.PhotoLibrary, null, tint = Aqua); Spacer(Modifier.width(5.dp)); Text("ছবি পোস্ট")
                     }
-                    OutlinedButton(onClick = { videoPicker.launch("video/*") }, enabled = !uploading, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { postError = "ভিডিও পোস্ট আপাতত বন্ধ: Firebase Spark Free-তে Cloud Storage ব্যবহার করা যায় না।" }, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Default.VideoLibrary, null, tint = Pink); Spacer(Modifier.width(5.dp)); Text("ভিডিও / রিলস")
                     }
                 }
-                if (uploading) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Aqua, strokeWidth = 2.dp)
-                    Text("মিডিয়া আপলোড হচ্ছে...", color = Aqua, fontSize = 11.sp)
-                }
                 if (postError.isNotBlank()) Text(postError, color = Pink, fontSize = 11.sp)
-                Text("ছবি ও ভিডিও Firebase Storage-এ সংরক্ষণ হবে।", color = Muted, fontSize = 10.sp)
+                Text("Spark Free প্ল্যানে ছবি/ভিডিও আপলোড বন্ধ রাখা হয়েছে। Avatar ব্যবহার করা যাবে।", color = Muted, fontSize = 10.sp)
             }
         }
         item {
@@ -923,24 +886,6 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
     var notificationsEnabled by remember { mutableStateOf(true) }
     var soundEnabled by remember { mutableStateOf(true) }
     var vibrationEnabled by remember { mutableStateOf(true) }
-
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null && accountUser != null) {
-            scope.launch {
-                actionBusy = true
-                profileError = ""
-                try {
-                    val imageRef = FirebaseStorage.getInstance().reference.child("profilePhotos/${accountUser.uid}/profile.jpg")
-                    imageRef.putFile(uri).await()
-                    val downloadUrl = imageRef.downloadUrl.await().toString()
-                    database.updatePhotoUrl(downloadUrl)
-                    profile = profile?.copy(photoUrl = downloadUrl)
-                } catch (error: Exception) {
-                    profileError = "ছবি আপলোড হয়নি: ${error.localizedMessage ?: "Storage সেটিংস যাচাই করুন"}"
-                } finally { actionBusy = false }
-            }
-        }
-    }
 
     suspend fun refreshProfile() {
         val loaded = database.getMyProfile()
