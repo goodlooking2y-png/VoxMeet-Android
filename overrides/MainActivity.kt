@@ -771,77 +771,203 @@ fun DiscoverStat(label: String, value: String, symbol: String, tint: Color, modi
 
 @Composable
 fun MessagesScreen(modifier: Modifier = Modifier) {
+    val auth = remember { FirebaseAuth.getInstance() }
+    val database = remember { VoxMeetDatabase(auth) }
+    val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
-    var selectedMessage by remember { mutableStateOf<String?>(null) }
-    val chats = listOf(
-        Triple("Sami", "আজকের রুমে দেখা হবে!", "2m"),
-        Triple("Nayeem", "প্রবাস জীবনের গল্পটা দারুণ ছিল", "18m"),
-        Triple("Mitu", "ধন্যবাদ ❤️", "1h"),
-        Triple("Arif", "নতুন লাইভ শুরু করেছি", "3h"),
-        Triple("VoxMeet Team", "VoxMeet কমিউনিটিতে স্বাগতম!", "1d")
-    )
-    Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp)) {
-        Text("YOUR INBOX", color = Pink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
-        Text("Messages", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text("বন্ধুদের সঙ্গে যোগাযোগ রাখো", color = Muted, fontSize = 12.sp)
-        Spacer(Modifier.height(13.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(34.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Pink, Violet))), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Forum, null, tint = Color.White, modifier = Modifier.size(17.dp))
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("তোমার কমিউনিটি ইনবক্স", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Text("নতুন কথোপকথন এখানে দেখা যাবে", color = Muted, fontSize = 9.sp)
-            }
-            Icon(Icons.Default.ChevronRight, null, tint = Muted)
-        }
-        Spacer(Modifier.height(13.dp))
-        OutlinedTextField(
-            value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, placeholder = { Text("মেসেজ খুঁজুন", color = Muted) },
-            leadingIcon = { Icon(Icons.Default.Search, null, tint = Aqua) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                focusedBorderColor = Violet, unfocusedBorderColor = Panel2,
-                cursorColor = Pink, focusedContainerColor = Panel, unfocusedContainerColor = Panel
-            )
-        )
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Recent chats", color = Color.White, fontWeight = FontWeight.Bold)
-            Text("ডেমো ইনবক্স", color = Muted, fontSize = 10.sp)
-        }
-        Spacer(Modifier.height(8.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-            items(chats.filter { it.first.contains(query, true) || it.second.contains(query, true) }) { chat ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-                        .background(Brush.horizontalGradient(listOf(Panel, Color(0xFF0A1E3D))))
-                        .clickable { selectedMessage = chat.first }.padding(13.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(Modifier.size(48.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Violet, Pink))), contentAlignment = Alignment.Center) {
-                        Text(chat.first.take(1), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(chat.first, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(chat.second, color = Muted, fontSize = 11.sp, maxLines = 1)
-                    }
-                    Text(chat.third, color = Aqua, fontSize = 10.sp)
-                }
-            }
+    var messageDraft by remember { mutableStateOf("") }
+    var chats by remember { mutableStateOf<List<VoxMeetChatSummary>>(emptyList()) }
+    var selectedChat by remember { mutableStateOf<VoxMeetChatSummary?>(null) }
+    var messages by remember { mutableStateOf<List<VoxMeetMessage>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var sending by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("") }
+
+    suspend fun refreshChats() {
+        chats = database.getMyChats()
+    }
+    suspend fun refreshMessages(chat: VoxMeetChatSummary) {
+        messages = database.getMessages(chat.chatId)
+    }
+
+    LaunchedEffect(auth.currentUser?.uid) {
+        loading = true
+        try {
+            refreshChats()
+            status = if (chats.isEmpty()) "৮ সংখ্যার VoxMeet ID দিয়ে নতুন কথোপকথন শুরু করুন।" else ""
+        } catch (error: Exception) {
+            status = error.message ?: "ইনবক্স লোড হয়নি।"
+        } finally {
+            loading = false
         }
     }
-    if (selectedMessage != null) {
-        AlertDialog(
-            onDismissRequest = { selectedMessage = null }, containerColor = Panel,
-            title = { Text(selectedMessage!!, color = Color.White) },
-            text = { Text("এই ইনবক্সটি এখন ডিজাইন ডেমো। ব্যক্তিগত মেসেজ সংরক্ষণ ও পাঠাতে মেসেজিং ব্যাকএন্ড যুক্ত করতে হবে।", color = Muted) },
-            confirmButton = { TextButton(onClick = { selectedMessage = null }) { Text("ঠিক আছে") } }
-        )
+    LaunchedEffect(selectedChat?.chatId) {
+        val chat = selectedChat ?: return@LaunchedEffect
+        try {
+            refreshMessages(chat)
+        } catch (error: Exception) {
+            status = error.message ?: "মেসেজ লোড হয়নি।"
+        }
+    }
+
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("VOXMEET PRIVATE CHAT", color = Pink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                Text(if (selectedChat == null) "Messages" else selectedChat?.peerName.orEmpty(),
+                    color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            if (selectedChat != null) {
+                TextButton(onClick = { selectedChat = null; messages = emptyList(); status = "" }) {
+                    Text("ইনবক্স", color = Aqua)
+                }
+            } else {
+                IconButton(onClick = {
+                    scope.launch {
+                        loading = true
+                        try { refreshChats(); status = "" }
+                        catch (error: Exception) { status = error.message ?: "রিফ্রেশ হয়নি" }
+                        finally { loading = false }
+                    }
+                }) { Icon(Icons.Default.Refresh, "Refresh", tint = Aqua) }
+            }
+        }
+        if (selectedChat == null) {
+            Text("বন্ধুদের সঙ্গে ব্যক্তিগতভাবে কথা বলুন", color = Muted, fontSize = 12.sp)
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it.filter(Char::isDigit).take(8) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    label = { Text("VoxMeet ID") },
+                    placeholder = { Text("৮ সংখ্যার ID") },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                        focusedBorderColor = Violet, unfocusedBorderColor = Panel2,
+                        cursorColor = Pink, focusedContainerColor = Panel, unfocusedContainerColor = Panel
+                    )
+                )
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    enabled = query.length == 8 && !loading,
+                    onClick = {
+                        scope.launch {
+                            loading = true
+                            status = ""
+                            try {
+                                val peer = database.findProfileByNumericId(query)
+                                if (peer == null) status = "এই ID-তে কোনো ব্যবহারকারী পাওয়া যায়নি।"
+                                else {
+                                    val chatId = database.openConversation(peer)
+                                    val summary = VoxMeetChatSummary(chatId, peer.uid, peer.name, "", System.currentTimeMillis())
+                                    selectedChat = summary
+                                    refreshChats()
+                                }
+                            } catch (error: Exception) {
+                                status = error.message ?: "চ্যাট শুরু করা যায়নি।"
+                            } finally { loading = false }
+                        }
+                    }
+                ) { Icon(Icons.Default.Search, "Find") }
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("RECENT CHATS", color = Aqua, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Spacer(Modifier.height(8.dp))
+            if (loading) {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Aqua)
+                }
+            } else if (chats.isEmpty()) {
+                Text("এখনো কোনো ব্যক্তিগত চ্যাট নেই। উপরের ID দিয়ে কাউকে খুঁজুন।", color = Muted, fontSize = 12.sp,
+                    modifier = Modifier.padding(vertical = 18.dp))
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+                    items(chats, key = { it.chatId }) { chat ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
+                                .background(Brush.horizontalGradient(listOf(Panel, Color(0xFF0A1E3D))))
+                                .clickable {
+                                    selectedChat = chat
+                                    status = ""
+                                }.padding(13.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.size(46.dp).clip(CircleShape)
+                                .background(Brush.linearGradient(listOf(Violet, Pink))), contentAlignment = Alignment.Center) {
+                                Text(chat.peerName.take(1).uppercase(), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.width(11.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(chat.peerName.ifBlank { "VoxMeet User" }, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(chat.lastMessage.ifBlank { "কথোপকথন শুরু করুন" }, color = Muted, fontSize = 11.sp, maxLines = 1)
+                            }
+                            Icon(Icons.Default.ChevronRight, null, tint = Aqua)
+                        }
+                    }
+                }
+            }
+        } else {
+            Text("ব্যক্তিগত কথোপকথন • শুধু অংশগ্রহণকারীরা দেখতে পারবেন", color = Muted, fontSize = 10.sp)
+            Spacer(Modifier.height(8.dp))
+            LazyColumn(
+                Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF091B35)).padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 8.dp)
+            ) {
+                items(messages, key = { it.id }) { item ->
+                    val mine = item.senderUid == auth.currentUser?.uid
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                        Column(
+                            Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(14.dp))
+                                .background(if (mine) Color(0xFF176BCE) else Panel2).padding(horizontal = 12.dp, vertical = 9.dp)
+                        ) {
+                            Text(item.text, color = Color.White, fontSize = 13.sp)
+                            Text(if (mine) "You" else selectedChat?.peerName.orEmpty(),
+                                color = Color.White.copy(alpha = .65f), fontSize = 9.sp)
+                        }
+                    }
+                }
+                if (messages.isEmpty()) item {
+                    Text("এখানে প্রথম মেসেজটি পাঠান।", color = Muted, fontSize = 12.sp,
+                        modifier = Modifier.fillMaxWidth().padding(18.dp))
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = messageDraft, onValueChange = { if (it.length <= 2000) messageDraft = it },
+                    modifier = Modifier.weight(1f), placeholder = { Text("মেসেজ লিখুন...") },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                        focusedBorderColor = Violet, unfocusedBorderColor = Panel2,
+                        cursorColor = Pink, focusedContainerColor = Panel, unfocusedContainerColor = Panel
+                    )
+                )
+                Spacer(Modifier.width(8.dp))
+                IconButton(
+                    enabled = messageDraft.isNotBlank() && !sending,
+                    onClick = {
+                        val chat = selectedChat ?: return@IconButton
+                        val outgoing = messageDraft.trim()
+                        scope.launch {
+                            sending = true
+                            try {
+                                database.sendMessage(chat, outgoing)
+                                messageDraft = ""
+                                refreshMessages(chat)
+                                refreshChats()
+                                status = ""
+                            } catch (error: Exception) {
+                                status = error.message ?: "মেসেজ পাঠানো যায়নি।"
+                            } finally { sending = false }
+                        }
+                    }
+                ) { Icon(Icons.Default.Send, "Send", tint = if (messageDraft.isNotBlank()) Aqua else Muted) }
+            }
+        }
+        if (status.isNotBlank()) Text(status, color = Pink, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
     }
 }
 
