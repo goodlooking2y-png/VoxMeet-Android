@@ -103,7 +103,8 @@
         "participants": {
           "$uid": {
             ".validate": "newData.val() === true"
-          }
+          },
+          ".validate": "newData.numChildren() === 2"
         },
         "createdAt": {
           ".validate": "newData.isNumber()"
