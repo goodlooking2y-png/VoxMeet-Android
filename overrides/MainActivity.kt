@@ -28,6 +28,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -786,10 +787,6 @@ fun MessagesScreen(modifier: Modifier = Modifier) {
     suspend fun refreshChats() {
         chats = database.getMyChats()
     }
-    suspend fun refreshMessages(chat: VoxMeetChatSummary) {
-        messages = database.getMessages(chat.chatId)
-    }
-
     LaunchedEffect(auth.currentUser?.uid) {
         loading = true
         try {
@@ -804,7 +801,9 @@ fun MessagesScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(selectedChat?.chatId) {
         val chat = selectedChat ?: return@LaunchedEffect
         try {
-            refreshMessages(chat)
+            database.observeMessages(chat.chatId).collect { incoming ->
+                messages = incoming
+            }
         } catch (error: Exception) {
             status = error.message ?: "মেসেজ লোড হয়নি।"
         }
@@ -956,7 +955,7 @@ fun MessagesScreen(modifier: Modifier = Modifier) {
                             try {
                                 database.sendMessage(chat, outgoing)
                                 messageDraft = ""
-                                refreshMessages(chat)
+                                messages = database.getMessages(chat.chatId)
                                 refreshChats()
                                 status = ""
                             } catch (error: Exception) {
