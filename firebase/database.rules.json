@@ -37,7 +37,6 @@
       }
     },
     "following": {
-      ".read": "auth != null",
       "$followerUid": {
         ".read": "auth != null && auth.uid === $followerUid",
         ".write": "auth != null && auth.uid === $followerUid",
@@ -47,7 +46,6 @@
       }
     },
     "followers": {
-      ".read": "auth != null",
       "$targetUid": {
         ".read": "auth != null && auth.uid === $targetUid",
         "$followerUid": {
