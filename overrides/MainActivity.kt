@@ -240,7 +240,7 @@ fun VoxMeetApp() {
                     }
                 ) { padding ->
                     when (selectedTab) {
-                        0 -> HomeScreen(rooms, Modifier.padding(padding), { activeRoom = it }, { showCreate = true })
+                        0 -> HomeScreen(rooms, Modifier.padding(padding), { activeRoom = it }, { showCreate = true }, { selectedTab = 3 })
                         1 -> DiscoverScreen(rooms, Modifier.padding(padding), { activeRoom = it })
                         2 -> MessagesScreen(Modifier.padding(padding))
                         else -> ProfileScreen(Modifier.padding(padding))
@@ -277,7 +277,7 @@ fun VoxMeetApp() {
 }
 
 @Composable
-fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (VoiceRoom) -> Unit, onGoLive: () -> Unit) {
+fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (VoiceRoom) -> Unit, onGoLive: () -> Unit, onNotifications: () -> Unit) {
     var selectedFeed by remember { mutableStateOf("Popular") }
     var selectedCategory by remember { mutableStateOf("All") }
     var search by remember { mutableStateOf("") }
@@ -302,7 +302,7 @@ fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (V
                 IconButton(onClick = onGoLive) {
                     Icon(Icons.Default.Videocam, "Go Live", tint = Aqua, modifier = Modifier.size(25.dp))
                 }
-                IconButton(onClick = { }) {
+                IconButton(onClick = onNotifications) {
                     Icon(Icons.Default.NotificationsNone, "Notifications", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
