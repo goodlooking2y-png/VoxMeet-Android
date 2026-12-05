@@ -920,7 +920,7 @@ fun MessagesScreen(modifier: Modifier = Modifier) {
                     items(chats, key = { it.chatId }) { chat ->
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                                .background(Brush.horizontalGradient(listOf(Panel, Color(0xFF0A1E3D))))
+                                .background(Brush.horizontalGradient(listOf(Panel, Color(0xFF211C12))))
                                 .clickable {
                                     selectedChat = chat
                                     status = ""
