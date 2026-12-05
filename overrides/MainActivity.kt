@@ -2,11 +2,12 @@ package com.rakib.voxmeet
 
 import android.Manifest
 import android.content.Intent
+import android.content.Context
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.net.Uri
-import java.util.UUID
+import com.google.firebase.auth.UserProfileChangeRequest
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
@@ -68,6 +69,37 @@ fun VoxMeetApp() {
     var showCreate by remember { mutableStateOf(false) }
     var showExitConfirmation by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val auth = remember { FirebaseAuth.getInstance() }
+    val profileDatabase = remember { VoxMeetDatabase(auth) }
+    val profileCache = remember(context) { context.getSharedPreferences("voxmeet_profile_cache", Context.MODE_PRIVATE) }
+    var roomDisplayName by remember {
+        mutableStateOf(
+            profileCache.getString("profile_name", null)?.takeIf { it.isNotBlank() }
+                ?: auth.currentUser?.displayName?.takeIf { it.isNotBlank() }
+                ?: auth.currentUser?.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
+                ?: "VoxMeet User"
+        )
+    }
+    LaunchedEffect(auth.currentUser?.uid) {
+        try {
+            val savedProfile = profileDatabase.getMyProfile()
+            val savedName = savedProfile?.name?.trim().orEmpty()
+            if (savedName.isNotBlank()) {
+                roomDisplayName = savedName
+                profileCache.edit().putString("profile_name", savedName).apply()
+                val user = auth.currentUser
+                if (user != null && user.displayName != savedName) {
+                    runCatching {
+                        user.updateProfile(
+                            UserProfileChangeRequest.Builder().setDisplayName(savedName).build()
+                        ).await()
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // Keep the cached/auth name so opening a room does not wait on a failed profile request.
+        }
+    }
     val audioManager = remember { LiveKitAudioManager(context) }
     val roomParticipants by audioManager.participants.collectAsState()
     val roomMessages by audioManager.messages.collectAsState()
@@ -87,7 +119,9 @@ fun VoxMeetApp() {
             try {
                 audioStatus = "LiveKit-এ সংযোগ হচ্ছে..."
                 val stableRoomName = "voxmeet-room-${selectedRoom.title.hashCode().toUInt().toString(16)}"
-                val participantName = "Guest-${UUID.randomUUID().toString().take(8)}"
+                val participantName = roomDisplayName.trim().ifBlank {
+                    auth.currentUser?.email?.substringBefore("@")?.takeIf { it.isNotBlank() } ?: "VoxMeet User"
+                }
                 audioManager.joinRoom(stableRoomName, participantName)
                 audioManager.setMicrophoneEnabled(false)
                 audioConnected = true
@@ -1253,6 +1287,13 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                             profile = saved
                             profileName = saved.name
                             profileBio = saved.bio
+                            roomDisplayName = saved.name
+                            profileCache.edit().putString("profile_name", saved.name).apply()
+                            runCatching {
+                                auth.currentUser?.updateProfile(
+                                    UserProfileChangeRequest.Builder().setDisplayName(saved.name).build()
+                                )?.await()
+                            }
                             showEdit = false
                         } catch (error: Exception) {
                             profileError = error.message ?: "প্রোফাইল সংরক্ষণ হয়নি"
