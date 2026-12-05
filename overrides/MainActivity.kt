@@ -1287,8 +1287,6 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                             profile = saved
                             profileName = saved.name
                             profileBio = saved.bio
-                            roomDisplayName = saved.name
-                            profileCache.edit().putString("profile_name", saved.name).apply()
                             runCatching {
                                 auth.currentUser?.updateProfile(
                                     UserProfileChangeRequest.Builder().setDisplayName(saved.name).build()
