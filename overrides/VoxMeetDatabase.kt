@@ -66,10 +66,16 @@ class VoxMeetDatabase(
         val profile = VoxMeetProfile(
             uid = uid,
             numericId = numericId,
-            name = name.trim().ifBlank { auth.currentUser?.displayName.orEmpty() },
-            gender = gender,
-            photoUrl = photoUrl,
-            bio = bio
+            name = name.trim().ifBlank {
+                existing.child("name").getValue(String::class.java)
+                    ?: auth.currentUser?.displayName.orEmpty()
+            },
+            gender = gender.ifBlank { existing.child("gender").getValue(String::class.java).orEmpty() },
+            photoUrl = photoUrl.ifBlank {
+                existing.child("photoUrl").getValue(String::class.java)
+                    ?: auth.currentUser?.photoUrl?.toString().orEmpty()
+            },
+            bio = bio.ifBlank { existing.child("bio").getValue(String::class.java).orEmpty() }
         )
         profileRef.setValue(profile.toMap()).await()
         return profile
