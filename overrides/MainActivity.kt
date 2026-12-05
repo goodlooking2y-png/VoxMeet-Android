@@ -1023,9 +1023,28 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
     var showPrivacy by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
     var showCreatorStudio by remember { mutableStateOf(false) }
+    var showEvents by remember { mutableStateOf(false) }
+    var showMyPosts by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
     var notifications by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
+    val context = LocalContext.current
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                actionBusy = true
+                profileError = ""
+                try {
+                    context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    database.updatePhotoUrl(uri.toString())
+                    profile = profile?.copy(photoUrl = uri.toString())
+                    showAvatarPicker = false
+                } catch (error: Exception) {
+                    profileError = error.message ?: "ছবি নির্বাচন বা সংরক্ষণ করা যায়নি"
+                } finally { actionBusy = false }
+            }
+        }
+    }
 
     var draftName by remember { mutableStateOf("") }
     var draftBio by remember { mutableStateOf("") }
@@ -1104,16 +1123,21 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                 .background(Brush.linearGradient(listOf(Color(0xFF242019), Color(0xFF17191F), Color(0xFF302719))))
                 .padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Icon(Icons.Default.Settings, "Settings", tint = Color(0xFFE0C57A), modifier = Modifier.size(21.dp))
+                    IconButton(onClick = { showSettings = true }, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Default.Settings, "Settings", tint = Color(0xFFE0C57A), modifier = Modifier.size(21.dp))
+                    }
                 }
                 Box(Modifier.size(112.dp).clip(CircleShape)
                     .background(Brush.linearGradient(listOf(Color(0xFF6D5426), Color(0xFFE0B85C))))
                     .clickable { showAvatarPicker = true },
                     contentAlignment = Alignment.Center) {
-                    val photo = profile?.photoUrl.orEmpty()
-                    if (photo.startsWith("https://")) AsyncImage(model = photo, contentDescription = "Profile photo", modifier = Modifier.fillMaxSize().clip(CircleShape))
-                    else Text(if (photo.startsWith("avatar:")) photo.removePrefix("avatar:") else profileName.take(1).uppercase(),
-                        color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Medium)
+                    val photo = profile?.photoUrl?.takeIf { it.isNotBlank() } ?: accountUser?.photoUrl?.toString().orEmpty()
+                    if (photo.startsWith("https://") || photo.startsWith("http://") || photo.startsWith("content://")) {
+                        AsyncImage(model = photo, contentDescription = "Profile photo", modifier = Modifier.fillMaxSize().clip(CircleShape))
+                    } else {
+                        Text(if (photo.startsWith("avatar:")) photo.removePrefix("avatar:") else profileName.take(1).uppercase(),
+                            color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Medium)
+                    }
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(profileName, color = Color(0xFFF5E8C5), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
@@ -1128,8 +1152,8 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     ProfileQuickTile("✦", "Creator", Color(0xFF332A19), Color(0xFFE0B85C), Modifier.weight(1f)) { showCreatorStudio = true }
-                    ProfileQuickTile("◈", "Events", Color(0xFF332A19), Color(0xFFF2D98B), Modifier.weight(1f)) { showNotifications = true }
-                    ProfileQuickTile("▣", "My Posts", Color(0xFF332A19), Color(0xFFE0B85C), Modifier.weight(1f)) { }
+                    ProfileQuickTile("◈", "Events", Color(0xFF332A19), Color(0xFFF2D98B), Modifier.weight(1f)) { showEvents = true }
+                    ProfileQuickTile("▣", "My Posts", Color(0xFF332A19), Color(0xFFE0B85C), Modifier.weight(1f)) { showMyPosts = true }
                 }
                 if (profileLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFFE0B85C), strokeWidth = 2.dp)
             }
@@ -1227,32 +1251,51 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
 
 
     if (showAvatarPicker) {
-        val avatars = listOf("👨🏻‍💻", "🎧", "😊", "🌟", "🦁", "🌙", "🔥", "🌸", "🧑🏻", "👩🏻", "😎", "💜")
-        AlertDialog(onDismissRequest = { showAvatarPicker = false }, containerColor = Panel,
-            title = { Text("আপনার Avatar বেছে নিন", color = Color.White) },
+        val avatars = listOf("👨🏻", "👩🏻", "🧑🏽", "👨🏿", "👩🏽", "🧑🏻‍💻", "👨🏻‍🎤", "👩🏻‍🎤",
+            "🎧", "🧑🏻‍🚀", "👩🏿‍🦱", "👨🏽‍🦱", "😎", "🦁", "🐼", "🦊", "🌟", "🔥", "🌸", "💜")
+        AlertDialog(onDismissRequest = { if (!actionBusy) showAvatarPicker = false }, containerColor = Panel,
+            title = { Text("আপনার প্রোফাইল ছবি", color = Color(0xFFF2D98B), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("পছন্দের অবতারে চাপ দিন।", color = Muted, fontSize = 12.sp)
-                    avatars.chunked(4).forEach { line ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            line.forEach { avatar ->
-                                Text(avatar, fontSize = 30.sp, modifier = Modifier.clip(CircleShape).background(Panel2).clickable {
-                                    scope.launch {
-                                        actionBusy = true
-                                        try {
-                                            database.updatePhotoUrl("avatar:$avatar")
-                                            profile = profile?.copy(photoUrl = "avatar:$avatar")
-                                            showAvatarPicker = false
-                                        } catch (error: Exception) { profileError = error.message ?: "Avatar সংরক্ষণ হয়নি" }
-                                        finally { actionBusy = false }
-                                    }
-                                }.padding(9.dp))
+                    Text("ফোনের গ্যালারি থেকে নিজের ছবি নিন অথবা একটি Avatar বেছে নিন।", color = Muted, fontSize = 12.sp)
+                    Button(onClick = { photoPicker.launch(arrayOf("image/*")) }, enabled = !actionBusy,
+                        modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9A742C))) {
+                        Icon(Icons.Default.AddPhotoAlternate, null, tint = Color.White)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (actionBusy) "সংরক্ষণ হচ্ছে..." else "ফোন থেকে ছবি নির্বাচন", color = Color.White)
+                    }
+                    Text("প্রিমিয়াম Avatar", color = Color(0xFFF2D98B), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    avatars.chunked(4).forEachIndexed { rowIndex, line ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            line.forEachIndexed { index, avatar ->
+                                val selectedAvatar = profile?.photoUrl == "avatar:$avatar"
+                                Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(15.dp))
+                                    .background(Brush.linearGradient(listOf(
+                                        listOf(Color(0xFF6D5426), Color(0xFF302719), Color(0xFF4A381A), Color(0xFF242019))[((rowIndex * 4 + index) % 4)],
+                                        Color(0xFF17191F))))
+                                    .border(if (selectedAvatar) 2.dp else 1.dp,
+                                        if (selectedAvatar) Color(0xFFF2D98B) else Color(0xFF4B3A1D), RoundedCornerShape(15.dp))
+                                    .clickable(enabled = !actionBusy) {
+                                        scope.launch {
+                                            actionBusy = true
+                                            profileError = ""
+                                            try {
+                                                database.updatePhotoUrl("avatar:$avatar")
+                                                profile = profile?.copy(photoUrl = "avatar:$avatar")
+                                                showAvatarPicker = false
+                                            } catch (error: Exception) { profileError = error.message ?: "Avatar সংরক্ষণ হয়নি" }
+                                            finally { actionBusy = false }
+                                        }
+                                    }, contentAlignment = Alignment.Center) {
+                                    Text(avatar, fontSize = 28.sp)
+                                }
                             }
+                            repeat(4 - line.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showAvatarPicker = false }) { Text("বন্ধ") } }
+            confirmButton = { TextButton(onClick = { showAvatarPicker = false }, enabled = !actionBusy) { Text("বন্ধ", color = Color(0xFFF2D98B)) } }
         )
     }
 
@@ -1367,6 +1410,20 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                 }
             },
             confirmButton = { TextButton(onClick = { showPrivacy = false }) { Text("ঠিক আছে") } }
+        )
+    }
+    if (showEvents) {
+        AlertDialog(onDismissRequest = { showEvents = false }, containerColor = Panel,
+            title = { Text("VoxMeet Events", color = Color(0xFFF2D98B), fontWeight = FontWeight.Bold) },
+            text = { Text("নতুন কমিউনিটি ইভেন্ট ও লাইভ আয়োজনের তথ্য এখানে দেখানো হবে। ইভেন্ট ফিচারটি এখনো প্রস্তুত করা হচ্ছে।", color = Color.White) },
+            confirmButton = { TextButton(onClick = { showEvents = false }) { Text("বন্ধ", color = Color(0xFFF2D98B)) } }
+        )
+    }
+    if (showMyPosts) {
+        AlertDialog(onDismissRequest = { showMyPosts = false }, containerColor = Panel,
+            title = { Text("My Posts", color = Color(0xFFF2D98B), fontWeight = FontWeight.Bold) },
+            text = { Text("আপনার পোস্টগুলো এখানে দেখা যাবে। পোস্ট সংরক্ষণ ও ছবি/ভিডিও আপলোডের ব্যাকএন্ড এখনো যুক্ত হয়নি।", color = Color.White) },
+            confirmButton = { TextButton(onClick = { showMyPosts = false }) { Text("বন্ধ", color = Color(0xFFF2D98B)) } }
         )
     }
     if (showCreatorStudio) {
