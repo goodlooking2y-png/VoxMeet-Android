@@ -42,13 +42,13 @@ import com.google.firebase.auth.FirebaseAuth
 import coil.compose.AsyncImage
 import kotlinx.coroutines.tasks.await
 
-private val Ink = Color(0xFF07152F)
-private val Panel = Color(0xFF0D2346)
-private val Panel2 = Color(0xFF12345F)
-private val Pink = Color(0xFF39A7FF)
-private val Violet = Color(0xFF176BCE)
-private val Aqua = Color(0xFF6BD5FF)
-private val Muted = Color(0xFFAFC3DF)
+private val Ink = Color(0xFF090A0D)
+private val Panel = Color(0xFF17191F)
+private val Panel2 = Color(0xFF24262D)
+private val Pink = Color(0xFFE0B85C)
+private val Violet = Color(0xFF9A742C)
+private val Aqua = Color(0xFFF2D98B)
+private val Muted = Color(0xFFB8B1A1)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -231,7 +231,7 @@ fun VoxMeetApp() {
                         )
                     },
                     bottomBar = {
-                        NavigationBar(containerColor = Color(0xFF081B38), contentColor = Color.White) {
+                        NavigationBar(containerColor = Color(0xFF101115), contentColor = Color.White) {
                             NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Home") })
                             NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, icon = { Icon(Icons.Default.Explore, null) }, label = { Text("Discover") })
                             NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, icon = { Icon(Icons.Default.MailOutline, null) }, label = { Text("Messages") })
@@ -309,8 +309,8 @@ fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (V
         }
         item {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF10294D), Color(0xFF0B2040))))
-                .border(1.dp, Color(0xFF2D79C8).copy(alpha = .45f), RoundedCornerShape(13.dp))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF252019), Color(0xFF141310))))
+                .border(1.dp, Color(0xFFB68B3A).copy(alpha = .45f), RoundedCornerShape(13.dp))
                 .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Search, null, tint = Aqua, modifier = Modifier.size(19.dp))
                 Spacer(Modifier.width(9.dp))
@@ -345,7 +345,7 @@ fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (V
                     Text(category, color = if (active) Color.White else Muted, fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clip(RoundedCornerShape(20.dp))
-                            .background(if (active) Color(0xFF176BCE) else Panel2)
+                            .background(if (active) Color(0xFF9A742C) else Panel2)
                             .clickable { selectedCategory = category }
                             .padding(horizontal = 13.dp, vertical = 8.dp))
                 }
@@ -370,11 +370,11 @@ fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (V
         }
         item {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF176BCE), Color(0xFF10345F))))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF9A742C), Color(0xFF302719))))
                 .clickable { onGoLive() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("তোমার নিজের লাইভ শুরু করো", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text("বন্ধুদের সঙ্গে কথা বলো ও কমিউনিটি তৈরি করো", color = Color(0xFFD5E8FF), fontSize = 10.sp)
+                    Text("বন্ধুদের সঙ্গে কথা বলো ও কমিউনিটি তৈরি করো", color = Color(0xFFE8D6A5), fontSize = 10.sp)
                 }
                 Icon(Icons.Default.Videocam, null, tint = Color.White, modifier = Modifier.size(28.dp))
             }
@@ -386,13 +386,13 @@ fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (V
 fun LiveRoomTile(room: VoiceRoom, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Panel).clickable { onClick() }) {
         Box(Modifier.fillMaxWidth().height(174.dp)
-            .background(Brush.linearGradient(listOf(Color(0xFF176BCE), Color(0xFF0D2346), Color(0xFF39A7FF))))) {
+            .background(Brush.linearGradient(listOf(Color(0xFF9A742C), Color(0xFF17191F), Color(0xFFF0D080))))) {
             Icon(Icons.Default.Groups, null, tint = Color.White.copy(alpha = .20f),
                 modifier = Modifier.align(Alignment.Center).size(76.dp))
             Box(Modifier.fillMaxWidth().height(70.dp).align(Alignment.BottomCenter)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .78f)))))
             Row(Modifier.align(Alignment.TopStart).padding(7.dp).clip(RoundedCornerShape(6.dp))
-                .background(Color(0xFFE53965)).padding(horizontal = 7.dp, vertical = 4.dp),
+                .background(Color(0xFFB68B3A)).padding(horizontal = 7.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(5.dp).clip(CircleShape).background(Color.White))
                 Spacer(Modifier.width(4.dp))
@@ -439,7 +439,7 @@ fun LiveRoomCard(room: VoiceRoom, onClick: () -> Unit) {
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(15.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF176BCE), Color(0xFF0D2346), Color(0xFF39A7FF))))) {
+                .background(Brush.linearGradient(listOf(Color(0xFF9A742C), Color(0xFF17191F), Color(0xFFF0D080))))) {
                 Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = .16f), Color.Transparent, Color.Black.copy(alpha = .12f)))))
                 Icon(Icons.Default.Groups, null, tint = Color.White.copy(alpha = .20f), modifier = Modifier.align(Alignment.Center).size(88.dp))
                 Text("● LIVE NOW", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold,
@@ -483,7 +483,7 @@ fun RoomScreen(room: VoiceRoom, micOn: Boolean, audioConnected: Boolean, audioSt
     var chatText by remember { mutableStateOf("") }
 
     Column(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0D2346), Ink))).padding(horizontal = 16.dp, vertical = 14.dp)
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF17191F), Ink))).padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("←  Back", color = Color.White, modifier = Modifier.clickable { onLeave() })
@@ -516,7 +516,7 @@ fun RoomScreen(room: VoiceRoom, micOn: Boolean, audioConnected: Boolean, audioSt
                         ) {
                             Box(
                                 Modifier.size(48.dp).clip(CircleShape)
-                                    .background(if (occupant == null) Color(0xFF12345F) else if (occupant.isLocal) Violet else Color(0xFF174477)),
+                                    .background(if (occupant == null) Color(0xFF29251C) else if (occupant.isLocal) Violet else Color(0xFF4B3A1D)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (occupant == null) {
@@ -666,7 +666,7 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
         } finally { loadingPosts = false }
     }
 
-    LazyColumn(modifier = modifier.fillMaxSize().background(Color(0xFFF7FAFF)),
+    LazyColumn(modifier = modifier.fillMaxSize().background(Color(0xFF0B0C10)),
         contentPadding = PaddingValues(16.dp, 14.dp, 16.dp, 100.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
@@ -701,8 +701,8 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
                 modifier = Modifier.fillMaxWidth()
                     .height(48.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Brush.horizontalGradient(listOf(Color(0xFF10294D), Color(0xFF0B2040))))
-                    .border(1.dp, Color(0xFF2D79C8).copy(alpha = 0.55f), RoundedCornerShape(16.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF252019), Color(0xFF141310))))
+                    .border(1.dp, Color(0xFFB68B3A).copy(alpha = 0.55f), RoundedCornerShape(16.dp))
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -718,11 +718,11 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     ),
-                    cursorBrush = Brush.verticalGradient(listOf(Aqua, Color(0xFF3B8DFF))),
+                    cursorBrush = Brush.verticalGradient(listOf(Aqua, Color(0xFFE0B85C))),
                     decorationBox = { innerTextField ->
                         Box {
                             if (query.isEmpty()) {
-                                Text("রুম বা বিষয় খুঁজুন", color = Color(0xFF9FB7D4), fontSize = 13.sp)
+                                Text("রুম বা বিষয় খুঁজুন", color = Color(0xFFB8B1A1), fontSize = 13.sp)
                             }
                             innerTextField()
                         }
@@ -735,10 +735,10 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
                 } else {
                     Box(
                         Modifier.size(25.dp).clip(CircleShape)
-                            .background(Color(0xFF2D79C8).copy(alpha = 0.16f)),
+                            .background(Color(0xFFB68B3A).copy(alpha = 0.16f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Tune, contentDescription = "Search filters", tint = Color(0xFF83CFFF), modifier = Modifier.size(14.dp))
+                        Icon(Icons.Default.Tune, contentDescription = "Search filters", tint = Color(0xFFF2D98B), modifier = Modifier.size(14.dp))
                     }
                 }
             }
@@ -954,7 +954,7 @@ fun MessagesScreen(modifier: Modifier = Modifier) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                         Column(
                             Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(14.dp))
-                                .background(if (mine) Color(0xFF176BCE) else Panel2).padding(horizontal = 12.dp, vertical = 9.dp)
+                                .background(if (mine) Color(0xFF9A742C) else Panel2).padding(horizontal = 12.dp, vertical = 9.dp)
                         ) {
                             Text(item.text, color = Color.White, fontSize = 13.sp)
                             Text(if (mine) "You" else selectedChat?.peerName.orEmpty(),
@@ -1082,8 +1082,8 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("VOXMEET", color = Color(0xFF1689D8), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
-                    Text("আমার প্রোফাইল", color = Color(0xFF172B45), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("VOXMEET", color = Color(0xFFE0B85C), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+                    Text("আমার প্রোফাইল", color = Color(0xFFF5E8C5), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 IconButton(onClick = {
                     scope.launch {
@@ -1100,13 +1100,13 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         }
         item {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFFE4FBFF), Color(0xFFF2E9FF), Color(0xFFEAF4FF))))
+                .background(Brush.linearGradient(listOf(Color(0xFF242019), Color(0xFF17191F), Color(0xFF302719))))
                 .padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Icon(Icons.Default.Settings, "Settings", tint = Color(0xFF36516F), modifier = Modifier.size(21.dp))
+                    Icon(Icons.Default.Settings, "Settings", tint = Color(0xFFE0C57A), modifier = Modifier.size(21.dp))
                 }
                 Box(Modifier.size(112.dp).clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(Color(0xFF12B8B0), Color(0xFF1689D8))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF6D5426), Color(0xFFE0B85C))))
                     .clickable { showAvatarPicker = true },
                     contentAlignment = Alignment.Center) {
                     val photo = profile?.photoUrl.orEmpty()
@@ -1115,9 +1115,9 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                         color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Medium)
                 }
                 Spacer(Modifier.height(10.dp))
-                Text(profileName, color = Color(0xFF172B45), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text(profileName, color = Color(0xFFF5E8C5), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 Text("VoxMeet ID: ${profile?.numericId ?: if (profileLoading) "লোড হচ্ছে..." else "তৈরি হয়নি"}",
-                    color = Color(0xFF54718F), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    color = Color(0xFFB8B1A1), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(20.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     ProfileMetric("0", "Friends")
@@ -1126,11 +1126,11 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    ProfileQuickTile("✦", "Creator", Color(0xFFDDF8F5), Color(0xFF149B9A), Modifier.weight(1f)) { showHelp = true }
-                    ProfileQuickTile("◈", "Events", Color(0xFFFFF0D8), Color(0xFFB7832E), Modifier.weight(1f)) { showNotifications = true }
-                    ProfileQuickTile("▣", "My Posts", Color(0xFFE5F1FF), Color(0xFF2876C7), Modifier.weight(1f)) { }
+                    ProfileQuickTile("✦", "Creator", Color(0xFF332A19), Color(0xFFE0B85C), Modifier.weight(1f)) { showHelp = true }
+                    ProfileQuickTile("◈", "Events", Color(0xFF332A19), Color(0xFFF2D98B), Modifier.weight(1f)) { showNotifications = true }
+                    ProfileQuickTile("▣", "My Posts", Color(0xFF332A19), Color(0xFFE0B85C), Modifier.weight(1f)) { }
                 }
-                if (profileLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFF1689D8), strokeWidth = 2.dp)
+                if (profileLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFFE0B85C), strokeWidth = 2.dp)
             }
         }
         if (profileError.isNotBlank()) {
@@ -1394,8 +1394,8 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
 @Composable
 fun ProfileMetric(value: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = Color(0xFF182B43), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-        Text(label, color = Color(0xFF718096), fontSize = 12.sp)
+        Text(value, color = Color(0xFFF5E8C5), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+        Text(label, color = Color(0xFFB8B1A1), fontSize = 12.sp)
     }
 }
 @Composable
