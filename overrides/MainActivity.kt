@@ -1022,6 +1022,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
     var showEdit by remember { mutableStateOf(false) }
     var showPrivacy by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
+    var showCreatorStudio by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
     var notifications by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
@@ -1126,7 +1127,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    ProfileQuickTile("✦", "Creator", Color(0xFF332A19), Color(0xFFE0B85C), Modifier.weight(1f)) { showHelp = true }
+                    ProfileQuickTile("✦", "Creator", Color(0xFF332A19), Color(0xFFE0B85C), Modifier.weight(1f)) { showCreatorStudio = true }
                     ProfileQuickTile("◈", "Events", Color(0xFF332A19), Color(0xFFF2D98B), Modifier.weight(1f)) { showNotifications = true }
                     ProfileQuickTile("▣", "My Posts", Color(0xFF332A19), Color(0xFFE0B85C), Modifier.weight(1f)) { }
                 }
@@ -1366,6 +1367,24 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                 }
             },
             confirmButton = { TextButton(onClick = { showPrivacy = false }) { Text("ঠিক আছে") } }
+        )
+    }
+    if (showCreatorStudio) {
+        AlertDialog(onDismissRequest = { showCreatorStudio = false }, containerColor = Panel,
+            title = { Text("Creator Studio", color = Color(0xFFF2D98B), fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("VoxMeet Creator Space", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("এখান থেকে আপনার লাইভ কমিউনিটি তৈরি ও পরিচালনা করতে পারবেন।", color = Muted)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.LiveTv, null, tint = Color(0xFFE0B85C))
+                        Spacer(Modifier.width(8.dp))
+                        Text("লাইভ রুম শুরু করতে নিচের Go Live বাটন ব্যবহার করুন।", color = Color.White, fontSize = 13.sp)
+                    }
+                    Text("Creator analytics ও audience tools পরবর্তী আপডেটে যুক্ত হবে।", color = Muted, fontSize = 11.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showCreatorStudio = false }) { Text("বন্ধ", color = Color(0xFFF2D98B)) } }
         )
     }
     if (showHelp) {
