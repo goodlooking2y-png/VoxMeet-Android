@@ -1028,6 +1028,19 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
     var showSettings by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
     var notifications by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
+
+    var draftName by remember { mutableStateOf("") }
+    var draftBio by remember { mutableStateOf("") }
+    var draftGender by remember { mutableStateOf("Male") }
+    var profileName by remember { mutableStateOf("VoxMeet User") }
+    var profileBio by remember { mutableStateOf("নতুন কমিউনিটি সদস্য") }
+
+    var searchId by remember { mutableStateOf("") }
+    var foundProfile by remember { mutableStateOf<VoxMeetProfile?>(null) }
+    var searchMessage by remember { mutableStateOf("") }
+    var isFollowingFound by remember { mutableStateOf(false) }
+    var searchBusy by remember { mutableStateOf(false) }
+    var actionBusy by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
@@ -1045,19 +1058,6 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
             }
         }
     }
-
-    var draftName by remember { mutableStateOf("") }
-    var draftBio by remember { mutableStateOf("") }
-    var draftGender by remember { mutableStateOf("Male") }
-    var profileName by remember { mutableStateOf("VoxMeet User") }
-    var profileBio by remember { mutableStateOf("নতুন কমিউনিটি সদস্য") }
-
-    var searchId by remember { mutableStateOf("") }
-    var foundProfile by remember { mutableStateOf<VoxMeetProfile?>(null) }
-    var searchMessage by remember { mutableStateOf("") }
-    var isFollowingFound by remember { mutableStateOf(false) }
-    var searchBusy by remember { mutableStateOf(false) }
-    var actionBusy by remember { mutableStateOf(false) }
 
     var privateProfile by remember { mutableStateOf(false) }
     var allowMessages by remember { mutableStateOf(true) }
