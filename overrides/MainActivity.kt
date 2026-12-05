@@ -1260,7 +1260,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                     Text("ফোনের গ্যালারি থেকে নিজের ছবি নিন অথবা একটি Avatar বেছে নিন।", color = Muted, fontSize = 12.sp)
                     Button(onClick = { photoPicker.launch(arrayOf("image/*")) }, enabled = !actionBusy,
                         modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9A742C))) {
-                        Icon(Icons.Default.AddPhotoAlternate, null, tint = Color.White)
+                        Icon(Icons.Default.PhotoLibrary, null, tint = Color.White)
                         Spacer(Modifier.width(8.dp))
                         Text(if (actionBusy) "সংরক্ষণ হচ্ছে..." else "ফোন থেকে ছবি নির্বাচন", color = Color.White)
                     }
