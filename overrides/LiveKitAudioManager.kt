@@ -81,7 +81,9 @@ class LiveKitAudioManager(context: Context) {
         eventJob?.cancelAndJoin()
         eventJob = null
         connected = false
-        mutableParticipants.value = emptyList()
+        // Show the signed-in member immediately while LiveKit negotiates the connection.
+        // This avoids an empty 0/12 seat grid during token/network startup.
+        mutableParticipants.value = listOf(RoomParticipant(name = participantName.trim(), isLocal = true))
         mutableMessages.value = emptyList()
 
         val credentials = tokenSource.fetch(
