@@ -345,7 +345,7 @@ fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (V
                     Text(category, color = if (active) Color.White else Muted, fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clip(RoundedCornerShape(20.dp))
-                            .background(if (active) Color(0xFF9A742C) else Panel2)
+                            .background(if (active) Color(0xFF1769D2) else Panel2)
                             .clickable { selectedCategory = category }
                             .padding(horizontal = 13.dp, vertical = 8.dp))
                 }
@@ -370,7 +370,7 @@ fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (V
         }
         item {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF9A742C), Color(0xFF0D2850))))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF1769D2), Color(0xFF0D2850))))
                 .clickable { onGoLive() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("তোমার নিজের লাইভ শুরু করো", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -386,7 +386,7 @@ fun HomeScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin: (V
 fun LiveRoomTile(room: VoiceRoom, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Panel).clickable { onClick() }) {
         Box(Modifier.fillMaxWidth().height(174.dp)
-            .background(Brush.linearGradient(listOf(Color(0xFF9A742C), Color(0xFF17191F), Color(0xFF7FC2FF))))) {
+            .background(Brush.linearGradient(listOf(Color(0xFF1769D2), Color(0xFF0B1B38), Color(0xFF7FC2FF))))) {
             Icon(Icons.Default.Groups, null, tint = Color.White.copy(alpha = .20f),
                 modifier = Modifier.align(Alignment.Center).size(76.dp))
             Box(Modifier.fillMaxWidth().height(70.dp).align(Alignment.BottomCenter)
@@ -439,7 +439,7 @@ fun LiveRoomCard(room: VoiceRoom, onClick: () -> Unit) {
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(15.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF9A742C), Color(0xFF17191F), Color(0xFF7FC2FF))))) {
+                .background(Brush.linearGradient(listOf(Color(0xFF1769D2), Color(0xFF0B1B38), Color(0xFF7FC2FF))))) {
                 Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = .16f), Color.Transparent, Color.Black.copy(alpha = .12f)))))
                 Icon(Icons.Default.Groups, null, tint = Color.White.copy(alpha = .20f), modifier = Modifier.align(Alignment.Center).size(88.dp))
                 Text("● LIVE NOW", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold,
@@ -483,7 +483,7 @@ fun RoomScreen(room: VoiceRoom, micOn: Boolean, audioConnected: Boolean, audioSt
     var chatText by remember { mutableStateOf("") }
 
     Column(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF17191F), Ink))).padding(horizontal = 16.dp, vertical = 14.dp)
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B1B38), Ink))).padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("←  Back", color = Color.White, modifier = Modifier.clickable { onLeave() })
@@ -718,7 +718,7 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     ),
-                    cursorBrush = Brush.verticalGradient(listOf(Aqua, Color(0xFFE0B85C))),
+                    cursorBrush = Brush.verticalGradient(listOf(Aqua, Color(0xFF4EA1FF))),
                     decorationBox = { innerTextField ->
                         Box {
                             if (query.isEmpty()) {
@@ -738,7 +738,7 @@ fun DiscoverScreen(rooms: List<VoiceRoom>, modifier: Modifier = Modifier, onJoin
                             .background(Color(0xFF3D8DEB).copy(alpha = 0.16f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Tune, contentDescription = "Search filters", tint = Color(0xFFF2D98B), modifier = Modifier.size(14.dp))
+                        Icon(Icons.Default.Tune, contentDescription = "Search filters", tint = Color(0xFF8CCBFF), modifier = Modifier.size(14.dp))
                     }
                 }
             }
@@ -954,7 +954,7 @@ fun MessagesScreen(modifier: Modifier = Modifier) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                         Column(
                             Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(14.dp))
-                                .background(if (mine) Color(0xFF9A742C) else Panel2).padding(horizontal = 12.dp, vertical = 9.dp)
+                                .background(if (mine) Color(0xFF1769D2) else Panel2).padding(horizontal = 12.dp, vertical = 9.dp)
                         ) {
                             Text(item.text, color = Color.White, fontSize = 13.sp)
                             Text(if (mine) "You" else selectedChat?.peerName.orEmpty(),
@@ -1102,7 +1102,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("VOXMEET", color = Color(0xFFE0B85C), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+                    Text("VOXMEET", color = Color(0xFF4EA1FF), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
                     Text("আমার প্রোফাইল", color = Color(0xFFB8DFFF), fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 IconButton(onClick = {
@@ -1120,7 +1120,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         }
         item {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF0A1C38), Color(0xFF17191F), Color(0xFF0D2850))))
+                .background(Brush.linearGradient(listOf(Color(0xFF0A1C38), Color(0xFF0B1B38), Color(0xFF0D2850))))
                 .padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     IconButton(onClick = { showSettings = true }, modifier = Modifier.size(32.dp)) {
@@ -1128,7 +1128,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                     }
                 }
                 Box(Modifier.size(112.dp).clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(Color(0xFF1769D2), Color(0xFFE0B85C))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF1769D2), Color(0xFF4EA1FF))))
                     .clickable { showAvatarPicker = true },
                     contentAlignment = Alignment.Center) {
                     val photo = profile?.photoUrl?.takeIf { it.isNotBlank() } ?: accountUser?.photoUrl?.toString().orEmpty()
@@ -1151,11 +1151,11 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    ProfileQuickTile("✦", "Creator", Color(0xFF102D55), Color(0xFFE0B85C), Modifier.weight(1f)) { showCreatorStudio = true }
-                    ProfileQuickTile("◈", "Events", Color(0xFF102D55), Color(0xFFF2D98B), Modifier.weight(1f)) { showEvents = true }
-                    ProfileQuickTile("▣", "My Posts", Color(0xFF102D55), Color(0xFFE0B85C), Modifier.weight(1f)) { showMyPosts = true }
+                    ProfileQuickTile("✦", "Creator", Color(0xFF102D55), Color(0xFF4EA1FF), Modifier.weight(1f)) { showCreatorStudio = true }
+                    ProfileQuickTile("◈", "Events", Color(0xFF102D55), Color(0xFF8CCBFF), Modifier.weight(1f)) { showEvents = true }
+                    ProfileQuickTile("▣", "My Posts", Color(0xFF102D55), Color(0xFF4EA1FF), Modifier.weight(1f)) { showMyPosts = true }
                 }
-                if (profileLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFFE0B85C), strokeWidth = 2.dp)
+                if (profileLoading) CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFF4EA1FF), strokeWidth = 2.dp)
             }
         }
         if (profileError.isNotBlank()) {
@@ -1254,17 +1254,17 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
         val avatars = listOf("👨🏻", "👩🏻", "🧑🏽", "👨🏿", "👩🏽", "🧑🏻‍💻", "👨🏻‍🎤", "👩🏻‍🎤",
             "🎧", "🧑🏻‍🚀", "👩🏿‍🦱", "👨🏽‍🦱", "😎", "🦁", "🐼", "🦊", "🌟", "🔥", "🌸", "💜")
         AlertDialog(onDismissRequest = { if (!actionBusy) showAvatarPicker = false }, containerColor = Panel,
-            title = { Text("আপনার প্রোফাইল ছবি", color = Color(0xFFF2D98B), fontWeight = FontWeight.Bold) },
+            title = { Text("আপনার প্রোফাইল ছবি", color = Color(0xFF8CCBFF), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("ফোনের গ্যালারি থেকে নিজের ছবি নিন অথবা একটি Avatar বেছে নিন।", color = Muted, fontSize = 12.sp)
                     Button(onClick = { photoPicker.launch(arrayOf("image/*")) }, enabled = !actionBusy,
-                        modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9A742C))) {
+                        modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1769D2))) {
                         Icon(Icons.Default.PhotoLibrary, null, tint = Color.White)
                         Spacer(Modifier.width(8.dp))
                         Text(if (actionBusy) "সংরক্ষণ হচ্ছে..." else "ফোন থেকে ছবি নির্বাচন", color = Color.White)
                     }
-                    Text("প্রিমিয়াম Avatar", color = Color(0xFFF2D98B), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("প্রিমিয়াম Avatar", color = Color(0xFF8CCBFF), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     avatars.chunked(4).forEachIndexed { rowIndex, line ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             line.forEachIndexed { index, avatar ->
@@ -1272,9 +1272,9 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                                 Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(15.dp))
                                     .background(Brush.linearGradient(listOf(
                                         listOf(Color(0xFF1769D2), Color(0xFF0D2850), Color(0xFF174477), Color(0xFF0A1C38))[((rowIndex * 4 + index) % 4)],
-                                        Color(0xFF17191F))))
+                                        Color(0xFF0B1B38))))
                                     .border(if (selectedAvatar) 2.dp else 1.dp,
-                                        if (selectedAvatar) Color(0xFFF2D98B) else Color(0xFF285B91), RoundedCornerShape(15.dp))
+                                        if (selectedAvatar) Color(0xFF8CCBFF) else Color(0xFF285B91), RoundedCornerShape(15.dp))
                                     .clickable(enabled = !actionBusy) {
                                         scope.launch {
                                             actionBusy = true
@@ -1295,7 +1295,7 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showAvatarPicker = false }, enabled = !actionBusy) { Text("বন্ধ", color = Color(0xFFF2D98B)) } }
+            confirmButton = { TextButton(onClick = { showAvatarPicker = false }, enabled = !actionBusy) { Text("বন্ধ", color = Color(0xFF8CCBFF)) } }
         )
     }
 
@@ -1414,34 +1414,34 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
     }
     if (showEvents) {
         AlertDialog(onDismissRequest = { showEvents = false }, containerColor = Panel,
-            title = { Text("VoxMeet Events", color = Color(0xFFF2D98B), fontWeight = FontWeight.Bold) },
+            title = { Text("VoxMeet Events", color = Color(0xFF8CCBFF), fontWeight = FontWeight.Bold) },
             text = { Text("নতুন কমিউনিটি ইভেন্ট ও লাইভ আয়োজনের তথ্য এখানে দেখানো হবে। ইভেন্ট ফিচারটি এখনো প্রস্তুত করা হচ্ছে।", color = Color.White) },
-            confirmButton = { TextButton(onClick = { showEvents = false }) { Text("বন্ধ", color = Color(0xFFF2D98B)) } }
+            confirmButton = { TextButton(onClick = { showEvents = false }) { Text("বন্ধ", color = Color(0xFF8CCBFF)) } }
         )
     }
     if (showMyPosts) {
         AlertDialog(onDismissRequest = { showMyPosts = false }, containerColor = Panel,
-            title = { Text("My Posts", color = Color(0xFFF2D98B), fontWeight = FontWeight.Bold) },
+            title = { Text("My Posts", color = Color(0xFF8CCBFF), fontWeight = FontWeight.Bold) },
             text = { Text("আপনার পোস্টগুলো এখানে দেখা যাবে। পোস্ট সংরক্ষণ ও ছবি/ভিডিও আপলোডের ব্যাকএন্ড এখনো যুক্ত হয়নি।", color = Color.White) },
-            confirmButton = { TextButton(onClick = { showMyPosts = false }) { Text("বন্ধ", color = Color(0xFFF2D98B)) } }
+            confirmButton = { TextButton(onClick = { showMyPosts = false }) { Text("বন্ধ", color = Color(0xFF8CCBFF)) } }
         )
     }
     if (showCreatorStudio) {
         AlertDialog(onDismissRequest = { showCreatorStudio = false }, containerColor = Panel,
-            title = { Text("Creator Studio", color = Color(0xFFF2D98B), fontWeight = FontWeight.Bold) },
+            title = { Text("Creator Studio", color = Color(0xFF8CCBFF), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("VoxMeet Creator Space", color = Color.White, fontWeight = FontWeight.SemiBold)
                     Text("এখান থেকে আপনার লাইভ কমিউনিটি তৈরি ও পরিচালনা করতে পারবেন।", color = Muted)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.LiveTv, null, tint = Color(0xFFE0B85C))
+                        Icon(Icons.Default.LiveTv, null, tint = Color(0xFF4EA1FF))
                         Spacer(Modifier.width(8.dp))
                         Text("লাইভ রুম শুরু করতে নিচের Go Live বাটন ব্যবহার করুন।", color = Color.White, fontSize = 13.sp)
                     }
                     Text("Creator analytics ও audience tools পরবর্তী আপডেটে যুক্ত হবে।", color = Muted, fontSize = 11.sp)
                 }
             },
-            confirmButton = { TextButton(onClick = { showCreatorStudio = false }) { Text("বন্ধ", color = Color(0xFFF2D98B)) } }
+            confirmButton = { TextButton(onClick = { showCreatorStudio = false }) { Text("বন্ধ", color = Color(0xFF8CCBFF)) } }
         )
     }
     if (showHelp) {
