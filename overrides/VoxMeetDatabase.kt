@@ -178,18 +178,23 @@ class VoxMeetDatabase(
         require(peer.uid.isNotBlank() && peer.uid != uid) { "নিজের সঙ্গে চ্যাট শুরু করা যাবে না।" }
         val chatId = listOf(uid, peer.uid).sorted().joinToString("_")
         val conversationRef = root.child("conversations").child(chatId)
-        if (!conversationRef.get().await().exists()) {
-            try {
-                conversationRef.setValue(
-                    mapOf(
-                        "participants" to mapOf(uid to true, peer.uid to true),
-                        "createdAt" to System.currentTimeMillis()
-                    )
-                ).await()
-            } catch (error: Exception) {
-                // A simultaneous first message may have created this same deterministic chat.
-                if (!conversationRef.get().await().exists()) throw error
+        // Do not read a not-yet-created conversation: database rules correctly deny
+        // reads until the caller is already listed as a participant. Try the
+        // one-time create first; if it already exists, verify membership by reading it.
+        try {
+            conversationRef.setValue(
+                mapOf(
+                    "participants" to mapOf(uid to true, peer.uid to true),
+                    "createdAt" to System.currentTimeMillis()
+                )
+            ).await()
+        } catch (createError: Exception) {
+            val existing = try {
+                conversationRef.get().await()
+            } catch (_: Exception) {
+                throw createError
             }
+            if (!existing.exists()) throw createError
         }
         val membership = conversationRef.child("participants").get().await()
         require(membership.child(uid).getValue(Boolean::class.java) == true &&
